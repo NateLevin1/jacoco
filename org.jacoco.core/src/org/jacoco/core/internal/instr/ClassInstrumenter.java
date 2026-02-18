@@ -70,9 +70,23 @@ public class ClassInstrumenter extends ClassProbesVisitor {
 		if (mv == null) {
 			return null;
 		}
+
 		final MethodVisitor frameEliminator = new DuplicateFrameEliminator(mv);
 		final ProbeInserter probeVariableInserter = new ProbeInserter(access,
 				name, desc, frameEliminator, probeArrayStrategy);
+
+		// Ignore <clinit> because its coverage doesn't
+		// depend on what the test ran
+		if (name.equals("<clinit>")) {
+			return new MethodInstrumenter(probeVariableInserter,
+					new IProbeInserter() {
+						@Override
+						public void insertProbe(final int probeId) {
+							// do not insert probes into <clinit>
+						}
+					});
+		}
+
 		return new MethodInstrumenter(probeVariableInserter,
 				probeVariableInserter);
 	}
