@@ -59,6 +59,11 @@ class InstructionsBuilder {
 	private final List<Jump> jumps;
 
 	/**
+	 * Probes seen before any instruction is available (e.g. method entry).
+	 */
+	private final List<PendingProbe> pendingProbes;
+
+	/**
 	 * Creates a new builder instance which can be used to analyze a single
 	 * method.
 	 *
@@ -73,6 +78,7 @@ class InstructionsBuilder {
 		this.instructions = new HashMap<AbstractInsnNode, Instruction>();
 		this.currentLabel = new ArrayList<Label>(2);
 		this.jumps = new ArrayList<Jump>();
+		this.pendingProbes = new ArrayList<PendingProbe>(2);
 	}
 
 	/**
@@ -113,6 +119,12 @@ class InstructionsBuilder {
 			currentInsn.addBranch(insn, 0);
 		}
 		currentInsn = insn;
+		if (!pendingProbes.isEmpty()) {
+			for (final PendingProbe probe : pendingProbes) {
+				currentInsn.addBranch(probe.executed, probe.branch);
+			}
+			pendingProbes.clear();
+		}
 		instructions.put(node, insn);
 	}
 
@@ -147,6 +159,10 @@ class InstructionsBuilder {
 	 */
 	void addProbe(final int probeId, final int branch) {
 		final boolean executed = probes != null && probes[probeId];
+		if (currentInsn == null) {
+			pendingProbes.add(new PendingProbe(executed, branch));
+			return;
+		}
 		currentInsn.addBranch(executed, branch);
 	}
 
@@ -180,6 +196,18 @@ class InstructionsBuilder {
 
 		void wire() {
 			source.addBranch(LabelInfo.getInstruction(target), branch);
+		}
+
+	}
+
+	private static class PendingProbe {
+
+		private final boolean executed;
+		private final int branch;
+
+		PendingProbe(final boolean executed, final int branch) {
+			this.executed = executed;
+			this.branch = branch;
 		}
 
 	}

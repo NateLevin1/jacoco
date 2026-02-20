@@ -60,6 +60,11 @@ public final class LabelFlowAnalyzer extends MethodVisitor {
 	Label lineStart = null;
 
 	/**
+	 * Label instance of the first source line start.
+	 */
+	Label firstLineStart = null;
+
+	/**
 	 * Create new instance.
 	 */
 	public LabelFlowAnalyzer() {
@@ -106,6 +111,9 @@ public final class LabelFlowAnalyzer extends MethodVisitor {
 			// (https://gitlab.ow2.org/asm/asm/-/issues/317989)
 			// so we ignore them here to preserve exec file compatibility
 			return;
+		}
+		if (firstLineStart == null) {
+			firstLineStart = start;
 		}
 		lineStart = start;
 	}
@@ -206,6 +214,9 @@ public final class LabelFlowAnalyzer extends MethodVisitor {
 	private void markMethodInvocationLine() {
 		if (lineStart != null) {
 			LabelInfo.setMethodInvocationLine(lineStart);
+			if (lineStart == firstLineStart) {
+				LabelInfo.setMethodEntryInvocationLine(lineStart);
+			}
 		}
 	}
 

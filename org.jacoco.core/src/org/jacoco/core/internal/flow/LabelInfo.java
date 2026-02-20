@@ -35,6 +35,8 @@ public final class LabelInfo {
 
 	private boolean methodInvocationLine = false;
 
+	private boolean methodEntryInvocationLine = false;
+
 	private boolean done = false;
 
 	private int probeid = NO_PROBE;
@@ -119,6 +121,17 @@ public final class LabelInfo {
 	}
 
 	/**
+	 * Mark a given label as the beginning of a line with method invocations
+	 * that is also the entry point of a method.
+	 *
+	 * @param label
+	 *            label to mark
+	 */
+	public static void setMethodEntryInvocationLine(final Label label) {
+		create(label).methodEntryInvocationLine = true;
+	}
+
+	/**
 	 * Checks whether the given label has been marked as a line with method
 	 * invocations.
 	 *
@@ -141,8 +154,9 @@ public final class LabelInfo {
 	 */
 	public static boolean needsProbe(final Label label) {
 		final LabelInfo info = get(label);
-		return info != null && info.successor
-				&& (info.multiTarget || info.methodInvocationLine);
+		return info != null && ((info.successor
+				&& (info.multiTarget || info.methodInvocationLine))
+				|| info.methodEntryInvocationLine);
 	}
 
 	/**
