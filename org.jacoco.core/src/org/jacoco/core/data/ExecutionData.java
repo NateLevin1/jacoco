@@ -29,6 +29,10 @@ public final class ExecutionData {
 
 	private final boolean[] probes;
 
+	private final boolean[] throwProbes;
+
+	private boolean throwExecuted;
+
 	/**
 	 * Creates a new {@link ExecutionData} object with the given probe data.
 	 *
@@ -41,9 +45,55 @@ public final class ExecutionData {
 	 */
 	public ExecutionData(final long id, final String name,
 			final boolean[] probes) {
+		this(id, name, probes, null, false);
+	}
+
+	/**
+	 * Creates a new {@link ExecutionData} object with the given probe and throw
+	 * probe data.
+	 *
+	 * @param id
+	 *            class identifier
+	 * @param name
+	 *            VM name
+	 * @param probes
+	 *            probe data
+	 * @param throwProbes
+	 *            throw probe mask where <code>true</code> marks probes attached
+	 *            to <code>ATHROW</code> instructions
+	 */
+	public ExecutionData(final long id, final String name,
+			final boolean[] probes, final boolean[] throwProbes) {
+		this(id, name, probes, throwProbes, false);
+	}
+
+	/**
+	 * Creates a new {@link ExecutionData} object with the given probe data and
+	 * precomputed throw execution status.
+	 *
+	 * @param id
+	 *            class identifier
+	 * @param name
+	 *            VM name
+	 * @param probes
+	 *            probe data
+	 * @param throwExecuted
+	 *            whether any executed probe corresponds to an
+	 *            <code>ATHROW</code> instruction
+	 */
+	public ExecutionData(final long id, final String name,
+			final boolean[] probes, final boolean throwExecuted) {
+		this(id, name, probes, null, throwExecuted);
+	}
+
+	private ExecutionData(final long id, final String name,
+			final boolean[] probes, final boolean[] throwProbes,
+			final boolean throwExecuted) {
 		this.id = id;
 		this.name = name;
 		this.probes = probes;
+		this.throwProbes = throwProbes;
+		this.throwExecuted = throwExecuted;
 	}
 
 	/**
@@ -59,9 +109,30 @@ public final class ExecutionData {
 	 */
 	public ExecutionData(final long id, final String name,
 			final int probeCount) {
+		this(id, name, probeCount, null);
+	}
+
+	/**
+	 * Creates a new {@link ExecutionData} object with the given probe and throw
+	 * probe data length. All probes are set to <code>false</code>.
+	 *
+	 * @param id
+	 *            class identifier
+	 * @param name
+	 *            VM name
+	 * @param probeCount
+	 *            probe count
+	 * @param throwProbes
+	 *            throw probe mask where <code>true</code> marks probes attached
+	 *            to <code>ATHROW</code> instructions
+	 */
+	public ExecutionData(final long id, final String name, final int probeCount,
+			final boolean[] throwProbes) {
 		this.id = id;
 		this.name = name;
 		this.probes = new boolean[probeCount];
+		this.throwProbes = throwProbes;
+		this.throwExecuted = false;
 	}
 
 	/**
@@ -94,10 +165,43 @@ public final class ExecutionData {
 	}
 
 	/**
+	 * Checks whether any executed probe corresponds to an <code>ATHROW</code>
+	 * instruction.
+	 *
+	 * @return <code>true</code> if a throw probe has been executed,
+	 *         <code>false</code> otherwise
+	 */
+	public boolean getThrowExecuted() {
+		if (throwProbes == null) {
+			return throwExecuted;
+		}
+		for (int i = 0; i < probes.length; i++) {
+			if (throwProbes[i] && probes[i]) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Sets whether any executed probe corresponds to an <code>ATHROW</code>
+	 * instruction.
+	 *
+	 * @param throwExecuted
+	 *            throw execution status
+	 */
+	public void setThrowExecuted(final boolean throwExecuted) {
+		this.throwExecuted = throwExecuted;
+	}
+
+	/**
 	 * Sets all probes to <code>false</code>.
 	 */
 	public void reset() {
 		Arrays.fill(probes, false);
+		if (throwProbes == null) {
+			throwExecuted = false;
+		}
 	}
 
 	/**
@@ -165,6 +269,11 @@ public final class ExecutionData {
 				probes[i] = flag;
 			}
 		}
+		if (flag) {
+			throwExecuted |= other.getThrowExecuted();
+		} else if (throwProbes == null) {
+			throwExecuted = false;
+		}
 	}
 
 	/**
@@ -196,6 +305,32 @@ public final class ExecutionData {
 		if (this.probes.length != probecount) {
 			throw new IllegalStateException(format(
 					"Incompatible execution data for class %s with id %016x.",
+					name, Long.valueOf(id)));
+		}
+	}
+
+	/**
+	 * Asserts compatibility with throw probe metadata.
+	 *
+	 * @param id
+	 *            other class id, must be the same
+	 * @param name
+	 *            other name, must be equal to this name
+	 * @param probecount
+	 *            probe data length, must be the same as for this data
+	 * @param throwProbes
+	 *            throw probe mask, must be equal to this metadata when present
+	 * @throws IllegalStateException
+	 *             if the given parameters do not match this instance
+	 */
+	public void assertCompatibility(final long id, final String name,
+			final int probecount, final boolean[] throwProbes)
+			throws IllegalStateException {
+		assertCompatibility(id, name, probecount);
+		if (this.throwProbes != null && throwProbes != null
+				&& !Arrays.equals(this.throwProbes, throwProbes)) {
+			throw new IllegalStateException(format(
+					"Incompatible throw probe data for class %s with id %016x.",
 					name, Long.valueOf(id)));
 		}
 	}

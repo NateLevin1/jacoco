@@ -12,6 +12,8 @@
  *******************************************************************************/
 package org.jacoco.core.internal.instr;
 
+import java.util.BitSet;
+
 import org.jacoco.core.internal.flow.ClassProbesVisitor;
 import org.jacoco.core.internal.flow.MethodProbesVisitor;
 import org.objectweb.asm.Opcodes;
@@ -23,10 +25,12 @@ class ProbeCounter extends ClassProbesVisitor {
 
 	private int count;
 	private boolean methods;
+	private final BitSet throwProbes;
 
 	ProbeCounter() {
 		count = 0;
 		methods = false;
+		throwProbes = new BitSet();
 	}
 
 	@Override
@@ -37,7 +41,15 @@ class ProbeCounter extends ClassProbesVisitor {
 				&& (access & Opcodes.ACC_ABSTRACT) == 0) {
 			methods = true;
 		}
-		return null;
+		return new MethodProbesVisitor() {
+			@Override
+			public void visitInsnWithProbe(final int opcode,
+					final int probeId) {
+				if (opcode == Opcodes.ATHROW) {
+					throwProbes.set(probeId);
+				}
+			}
+		};
 	}
 
 	@Override
@@ -55,6 +67,15 @@ class ProbeCounter extends ClassProbesVisitor {
 	 */
 	boolean hasMethods() {
 		return methods;
+	}
+
+	boolean[] getThrowProbes() {
+		final boolean[] result = new boolean[count];
+		for (int i = throwProbes.nextSetBit(0); i >= 0; i = throwProbes
+				.nextSetBit(i + 1)) {
+			result[i] = true;
+		}
+		return result;
 	}
 
 }

@@ -39,16 +39,18 @@ class InterfaceFieldProbeArrayStrategy implements IProbeArrayStrategy {
 	private final String className;
 	private final long classId;
 	private final int probeCount;
+	private final boolean[] throwProbes;
 	private final IExecutionDataAccessorGenerator accessorGenerator;
 
 	private boolean seenClinit = false;
 
 	InterfaceFieldProbeArrayStrategy(final String className, final long classId,
-			final int probeCount,
+			final int probeCount, final boolean[] throwProbes,
 			final IExecutionDataAccessorGenerator accessorGenerator) {
 		this.className = className;
 		this.classId = classId;
 		this.probeCount = probeCount;
+		this.throwProbes = throwProbes;
 		this.accessorGenerator = accessorGenerator;
 	}
 
@@ -56,7 +58,7 @@ class InterfaceFieldProbeArrayStrategy implements IProbeArrayStrategy {
 			final int variable) {
 		if (clinit) {
 			final int maxStack = accessorGenerator.generateDataAccessor(classId,
-					className, probeCount, mv);
+					className, probeCount, throwProbes, mv);
 
 			// Stack[0]: [Z
 
@@ -119,7 +121,7 @@ class InterfaceFieldProbeArrayStrategy implements IProbeArrayStrategy {
 
 		mv.visitInsn(Opcodes.POP);
 		final int size = accessorGenerator.generateDataAccessor(classId,
-				className, probeCount, mv);
+				className, probeCount, throwProbes, mv);
 
 		// Stack[0]: [Z
 
@@ -140,7 +142,7 @@ class InterfaceFieldProbeArrayStrategy implements IProbeArrayStrategy {
 		mv.visitCode();
 
 		final int maxStack = accessorGenerator.generateDataAccessor(classId,
-				className, probeCount, mv);
+				className, probeCount, throwProbes, mv);
 
 		// Stack[0]: [Z
 

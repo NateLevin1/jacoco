@@ -77,9 +77,10 @@ public class InstrumenterTest {
 
 		long classId;
 
+		@Override
 		public int generateDataAccessor(final long classId,
 				final String classname, final int probeCount,
-				final MethodVisitor mv) {
+				final boolean[] throwProbes, final MethodVisitor mv) {
 			this.classId = classId;
 			InstrSupport.push(mv, probeCount);
 			mv.visitIntInsn(Opcodes.NEWARRAY, Opcodes.T_BOOLEAN);

@@ -41,12 +41,15 @@ public interface IExecutionDataAccessorGenerator {
 	 *            VM class name
 	 * @param probecount
 	 *            probe count for this class
+	 * @param throwProbes
+	 *            probe mask where <code>true</code> marks probes attached to
+	 *            <code>ATHROW</code> instructions
 	 * @param mv
 	 *            code output
 	 * @return additional stack size required by the implementation, including
 	 *         the instance pushed to the stack
 	 */
 	int generateDataAccessor(long classid, String classname, int probecount,
-			MethodVisitor mv);
+			boolean[] throwProbes, MethodVisitor mv);
 
 }

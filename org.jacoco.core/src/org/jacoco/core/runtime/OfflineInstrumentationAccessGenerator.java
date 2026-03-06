@@ -47,13 +47,15 @@ public class OfflineInstrumentationAccessGenerator
 	}
 
 	public int generateDataAccessor(final long classid, final String classname,
-			final int probecount, final MethodVisitor mv) {
+			final int probecount, final boolean[] throwProbes,
+			final MethodVisitor mv) {
 		mv.visitLdcInsn(Long.valueOf(classid));
 		mv.visitLdcInsn(classname);
 		InstrSupport.push(mv, probecount);
+		RuntimeData.generateThrowProbeArray(throwProbes, mv);
 		mv.visitMethodInsn(Opcodes.INVOKESTATIC, runtimeClassName, "getProbes",
-				"(JLjava/lang/String;I)[Z", false);
-		return 4;
+				"(JLjava/lang/String;I[Z)[Z", false);
+		return 8;
 	}
 
 }

@@ -31,9 +31,11 @@ public class ClassFieldProbeArrayStrategyTest {
 
 	private ClassFieldProbeArrayStrategy create(final boolean withFrames) {
 		return new ClassFieldProbeArrayStrategy("ClassName", 1L, withFrames,
-				new IExecutionDataAccessorGenerator() {
+				null, new IExecutionDataAccessorGenerator() {
+					@Override
 					public int generateDataAccessor(final long classid,
 							final String classname, final int probecount,
+							final boolean[] throwProbes,
 							final MethodVisitor mv) {
 						assertEquals(1L, classid);
 						assertEquals("ClassName", classname);

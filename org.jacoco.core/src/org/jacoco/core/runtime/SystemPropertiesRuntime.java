@@ -40,7 +40,8 @@ public class SystemPropertiesRuntime extends AbstractRuntime {
 	}
 
 	public int generateDataAccessor(final long classid, final String classname,
-			final int probecount, final MethodVisitor mv) {
+			final int probecount, final boolean[] throwProbes,
+			final MethodVisitor mv) {
 		mv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/System",
 				"getProperties", "()Ljava/util/Properties;", false);
 
@@ -56,11 +57,12 @@ public class SystemPropertiesRuntime extends AbstractRuntime {
 
 		// Stack[0]: Ljava/lang/Object;
 
-		RuntimeData.generateAccessCall(classid, classname, probecount, mv);
+		RuntimeData.generateAccessCall(classid, classname, probecount,
+				throwProbes, mv);
 
 		// Stack[0]: [Z
 
-		return 6; // Maximum local stack size is 3
+		return 10; // Conservatively account for throw-probe array generation
 	}
 
 	@Override

@@ -53,7 +53,7 @@ public class RuntimeDataTest {
 	@Test
 	public void testGetProbes() {
 		Object[] args = new Object[] { Long.valueOf(123), "Foo",
-				Integer.valueOf(3) };
+				Integer.valueOf(3), new boolean[3] };
 		data.equals(args);
 
 		assertEquals(3, ((boolean[]) args[0]).length);
@@ -132,7 +132,8 @@ public class RuntimeDataTest {
 		mv = writer.visitMethod(Opcodes.ACC_PUBLIC, "call",
 				"()Ljava/lang/Object;", null, new String[0]);
 		mv.visitCode();
-		RuntimeData.generateArgumentArray(1000, "Sample", 15, mv);
+		RuntimeData.generateArgumentArray(1000, "Sample", 15, new boolean[15],
+				mv);
 		mv.visitInsn(Opcodes.ARETURN);
 		mv.visitMaxs(5, 1);
 		mv.visitEnd();
@@ -142,10 +143,11 @@ public class RuntimeDataTest {
 		Callable<?> callable = (Callable<?>) loader
 				.add("Sample", writer.toByteArray()).newInstance();
 		final Object[] args = (Object[]) callable.call();
-		assertEquals(3, args.length, 0.0);
+		assertEquals(4, args.length, 0.0);
 		assertEquals(Long.valueOf(1000), args[0]);
 		assertEquals("Sample", args[1]);
 		assertEquals(Integer.valueOf(15), args[2]);
+		assertEquals(15, ((boolean[]) args[3]).length);
 	}
 
 	@Test
@@ -180,7 +182,7 @@ public class RuntimeDataTest {
 		mv.visitVarInsn(Opcodes.ALOAD, 0);
 		mv.visitFieldInsn(Opcodes.GETFIELD, "Sample", "access",
 				"Ljava/lang/Object;");
-		RuntimeData.generateAccessCall(1234, "Sample", 5, mv);
+		RuntimeData.generateAccessCall(1234, "Sample", 5, new boolean[5], mv);
 		mv.visitInsn(Opcodes.ARETURN);
 		mv.visitMaxs(6, 1);
 		mv.visitEnd();

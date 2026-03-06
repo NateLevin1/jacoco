@@ -60,14 +60,16 @@ public class LoggerRuntime extends AbstractRuntime {
 	}
 
 	public int generateDataAccessor(final long classid, final String classname,
-			final int probecount, final MethodVisitor mv) {
+			final int probecount, final boolean[] throwProbes,
+			final MethodVisitor mv) {
 
 		// The data accessor performs the following steps:
 		//
-		// final Object[] args = new Object[3];
+		// final Object[] args = new Object[4];
 		// args[0] = Long.valueOf(classid);
 		// args[1] = classname;
 		// args[2] = Integer.valueOf(probecount);
+		// args[3] = throwProbes;
 		// Logger.getLogger(CHANNEL).log(Level.INFO, key, args);
 		// final byte[] probedata = (byte[]) args[0];
 		//
@@ -77,7 +79,8 @@ public class LoggerRuntime extends AbstractRuntime {
 
 		// 1. Create parameter array:
 
-		RuntimeData.generateArgumentArray(classid, classname, probecount, mv);
+		RuntimeData.generateArgumentArray(classid, classname, probecount,
+				throwProbes, mv);
 
 		// Stack[0]: [Ljava/lang/Object;
 
@@ -149,7 +152,7 @@ public class LoggerRuntime extends AbstractRuntime {
 
 		// Stack[0]: [Z
 
-		return 5; // Maximum local stack size is 5
+		return 10; // Conservatively account for throw-probe array generation
 	}
 
 	@Override

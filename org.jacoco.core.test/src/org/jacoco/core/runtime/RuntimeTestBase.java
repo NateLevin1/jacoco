@@ -65,7 +65,7 @@ public abstract class RuntimeTestBase {
 	@Test
 	public void testNoLocalVariablesInDataAccessor()
 			throws InstantiationException, IllegalAccessException {
-		runtime.generateDataAccessor(1001, "Target", 5,
+		runtime.generateDataAccessor(1001, "Target", 5, null,
 				new MethodVisitor(InstrSupport.ASM_API_VERSION) {
 					@Override
 					public void visitVarInsn(int opcode, int var) {
@@ -129,7 +129,7 @@ public abstract class RuntimeTestBase {
 				new Method("<init>", "()V"));
 		gen.loadThis();
 		final int size = runtime.generateDataAccessor(classid, className, 2,
-				gen);
+				null, gen);
 		gen.putStatic(classType, InstrSupport.DATAFIELD_NAME,
 				Type.getObjectType(InstrSupport.DATAFIELD_DESC));
 		gen.returnValue();

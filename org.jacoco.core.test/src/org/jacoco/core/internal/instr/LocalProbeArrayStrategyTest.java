@@ -31,10 +31,12 @@ public class LocalProbeArrayStrategyTest {
 
 	@Before
 	public void setup() {
-		strategy = new LocalProbeArrayStrategy("ClassName", 1L, 2,
+		strategy = new LocalProbeArrayStrategy("ClassName", 1L, 2, null,
 				new IExecutionDataAccessorGenerator() {
+					@Override
 					public int generateDataAccessor(final long classid,
 							final String classname, final int probecount,
+							final boolean[] throwProbes,
 							final MethodVisitor mv) {
 						assertEquals(1L, classid);
 						assertEquals(2, probecount);

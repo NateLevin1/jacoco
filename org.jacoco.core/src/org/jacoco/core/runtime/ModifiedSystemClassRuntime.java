@@ -72,14 +72,16 @@ public class ModifiedSystemClassRuntime extends AbstractRuntime {
 	}
 
 	public int generateDataAccessor(final long classid, final String classname,
-			final int probecount, final MethodVisitor mv) {
+			final int probecount, final boolean[] throwProbes,
+			final MethodVisitor mv) {
 
 		mv.visitFieldInsn(Opcodes.GETSTATIC, systemClassName, accessFieldName,
 				ACCESS_FIELD_TYPE);
 
-		RuntimeData.generateAccessCall(classid, classname, probecount, mv);
+		RuntimeData.generateAccessCall(classid, classname, probecount,
+				throwProbes, mv);
 
-		return 6;
+		return 10;
 	}
 
 	/**

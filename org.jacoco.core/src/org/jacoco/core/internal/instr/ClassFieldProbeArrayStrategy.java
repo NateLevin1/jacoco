@@ -39,14 +39,16 @@ class ClassFieldProbeArrayStrategy implements IProbeArrayStrategy {
 	private final String className;
 	private final long classId;
 	private final boolean withFrames;
+	private final boolean[] throwProbes;
 	private final IExecutionDataAccessorGenerator accessorGenerator;
 
 	ClassFieldProbeArrayStrategy(final String className, final long classId,
-			final boolean withFrames,
+			final boolean withFrames, final boolean[] throwProbes,
 			final IExecutionDataAccessorGenerator accessorGenerator) {
 		this.className = className;
 		this.classId = classId;
 		this.withFrames = withFrames;
+		this.throwProbes = throwProbes;
 		this.accessorGenerator = accessorGenerator;
 	}
 
@@ -118,7 +120,7 @@ class ClassFieldProbeArrayStrategy implements IProbeArrayStrategy {
 	private int genInitializeDataField(final MethodVisitor mv,
 			final int probeCount) {
 		final int size = accessorGenerator.generateDataAccessor(classId,
-				className, probeCount, mv);
+				className, probeCount, throwProbes, mv);
 
 		// Stack[0]: [Z
 

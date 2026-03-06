@@ -45,30 +45,32 @@ public final class ProbeArrayStrategyFactory {
 
 		final String className = reader.getClassName();
 		final int version = InstrSupport.getMajorVersion(reader);
+		final ProbeCounter counter = getProbeCounter(reader);
+		final boolean[] throwProbes = counter.getThrowProbes();
 
 		if (isInterfaceOrModule(reader)) {
-			final ProbeCounter counter = getProbeCounter(reader);
 			if (counter.getCount() == 0) {
 				return new NoneProbeArrayStrategy();
 			}
 			if (version >= Opcodes.V11 && counter.hasMethods()) {
 				return new CondyProbeArrayStrategy(className, true, classId,
-						accessorGenerator);
+						throwProbes, accessorGenerator);
 			}
 			if (version >= Opcodes.V1_8 && counter.hasMethods()) {
 				return new InterfaceFieldProbeArrayStrategy(className, classId,
-						counter.getCount(), accessorGenerator);
+						counter.getCount(), throwProbes, accessorGenerator);
 			} else {
 				return new LocalProbeArrayStrategy(className, classId,
-						counter.getCount(), accessorGenerator);
+						counter.getCount(), throwProbes, accessorGenerator);
 			}
 		} else {
 			if (version >= Opcodes.V11) {
 				return new CondyProbeArrayStrategy(className, false, classId,
-						accessorGenerator);
+						throwProbes, accessorGenerator);
 			}
 			return new ClassFieldProbeArrayStrategy(className, classId,
-					InstrSupport.needsFrames(version), accessorGenerator);
+					InstrSupport.needsFrames(version), throwProbes,
+					accessorGenerator);
 		}
 	}
 

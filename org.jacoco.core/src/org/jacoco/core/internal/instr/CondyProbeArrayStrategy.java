@@ -37,14 +37,17 @@ public class CondyProbeArrayStrategy implements IProbeArrayStrategy {
 
 	private final long classId;
 
+	private final boolean[] throwProbes;
+
 	private final IExecutionDataAccessorGenerator accessorGenerator;
 
 	CondyProbeArrayStrategy(final String className, final boolean isInterface,
-			final long classId,
+			final long classId, final boolean[] throwProbes,
 			final IExecutionDataAccessorGenerator accessorGenerator) {
 		this.className = className;
 		this.isInterface = isInterface;
 		this.classId = classId;
+		this.throwProbes = throwProbes;
 		this.accessorGenerator = accessorGenerator;
 	}
 
@@ -65,7 +68,7 @@ public class CondyProbeArrayStrategy implements IProbeArrayStrategy {
 		final MethodVisitor mv = cv.visitMethod(InstrSupport.INITMETHOD_ACC,
 				InstrSupport.INITMETHOD_NAME, B_DESC, null, null);
 		final int maxStack = accessorGenerator.generateDataAccessor(classId,
-				className, probeCount, mv);
+				className, probeCount, throwProbes, mv);
 		mv.visitInsn(Opcodes.ARETURN);
 		mv.visitMaxs(maxStack, 3);
 		mv.visitEnd();

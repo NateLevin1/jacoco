@@ -117,8 +117,29 @@ public class RuntimeData {
 	 */
 	public ExecutionData getExecutionData(final Long id, final String name,
 			final int probecount) {
+		return getExecutionData(id, name, probecount, null);
+	}
+
+	/**
+	 * Returns the coverage data for the class with the given identifier. If
+	 * there is no data available under the given id a new entry is created.
+	 * This is a synchronized access to the underlying store.
+	 *
+	 * @param id
+	 *            class identifier
+	 * @param name
+	 *            VM name of the class
+	 * @param probecount
+	 *            probe data length
+	 * @param throwProbes
+	 *            probe mask where <code>true</code> marks probes attached to
+	 *            <code>ATHROW</code> instructions
+	 * @return execution data
+	 */
+	public ExecutionData getExecutionData(final Long id, final String name,
+			final int probecount, final boolean[] throwProbes) {
 		synchronized (store) {
-			return store.get(id, name, probecount);
+			return store.get(id, name, probecount, throwProbes);
 		}
 	}
 
@@ -131,6 +152,7 @@ public class RuntimeData {
 	 * <li>args[0]: class id ({@link Long})
 	 * <li>args[1]: vm class name ({@link String})
 	 * <li>args[2]: probe count ({@link Integer})
+	 * <li>args[3]: throw probe mask (<code>boolean[]</code>)
 	 * </ul>
 	 *
 	 * Return value:
@@ -146,7 +168,29 @@ public class RuntimeData {
 		final Long classid = (Long) args[0];
 		final String name = (String) args[1];
 		final int probecount = ((Integer) args[2]).intValue();
-		args[0] = getExecutionData(classid, name, probecount).getProbes();
+		final boolean[] throwProbes = args.length > 3 ? (boolean[]) args[3]
+				: null;
+		args[0] = getExecutionData(classid, name, probecount, throwProbes)
+				.getProbes();
+	}
+
+	/**
+	 * Backward-compatible overload that generates the argument array without
+	 * throw probe metadata.
+	 *
+	 * @param classid
+	 *            class identifier
+	 * @param classname
+	 *            VM class name
+	 * @param probecount
+	 *            probe count for this class
+	 * @param mv
+	 *            visitor to emit generated code
+	 */
+	public static void generateArgumentArray(final long classid,
+			final String classname, final int probecount,
+			final MethodVisitor mv) {
+		generateArgumentArray(classid, classname, probecount, null, mv);
 	}
 
 	/**
@@ -176,13 +220,16 @@ public class RuntimeData {
 	 *            VM class name
 	 * @param probecount
 	 *            probe count for this class
+	 * @param throwProbes
+	 *            probe mask where <code>true</code> marks probes attached to
+	 *            <code>ATHROW</code> instructions
 	 * @param mv
 	 *            visitor to emit generated code
 	 */
 	public static void generateArgumentArray(final long classid,
 			final String classname, final int probecount,
-			final MethodVisitor mv) {
-		mv.visitInsn(Opcodes.ICONST_3);
+			final boolean[] throwProbes, final MethodVisitor mv) {
+		mv.visitInsn(Opcodes.ICONST_4);
 		mv.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
 
 		// Class Id:
@@ -206,6 +253,40 @@ public class RuntimeData {
 		mv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf",
 				"(I)Ljava/lang/Integer;", false);
 		mv.visitInsn(Opcodes.AASTORE);
+
+		// Throw probe mask:
+		mv.visitInsn(Opcodes.DUP);
+		mv.visitInsn(Opcodes.ICONST_3);
+		generateThrowProbeArray(throwProbes, mv);
+		mv.visitInsn(Opcodes.AASTORE);
+	}
+
+	/**
+	 * Generates byte code that pushes a <code>boolean[]</code> containing the
+	 * given throw probe mask to operand stack.
+	 *
+	 * @param throwProbes
+	 *            throw probe mask
+	 * @param mv
+	 *            visitor to emit generated code
+	 */
+	public static void generateThrowProbeArray(final boolean[] throwProbes,
+			final MethodVisitor mv) {
+		if (throwProbes == null) {
+			mv.visitInsn(Opcodes.ICONST_0);
+			mv.visitIntInsn(Opcodes.NEWARRAY, Opcodes.T_BOOLEAN);
+			return;
+		}
+		InstrSupport.push(mv, throwProbes.length);
+		mv.visitIntInsn(Opcodes.NEWARRAY, Opcodes.T_BOOLEAN);
+		for (int i = 0; i < throwProbes.length; i++) {
+			if (throwProbes[i]) {
+				mv.visitInsn(Opcodes.DUP);
+				InstrSupport.push(mv, i);
+				mv.visitInsn(Opcodes.ICONST_1);
+				mv.visitInsn(Opcodes.BASTORE);
+			}
+		}
 	}
 
 	/**
@@ -221,15 +302,18 @@ public class RuntimeData {
 	 *            VM class name
 	 * @param probecount
 	 *            probe count for this class
+	 * @param throwProbes
+	 *            probe mask where <code>true</code> marks probes attached to
+	 *            <code>ATHROW</code> instructions
 	 * @param mv
 	 *            visitor to emit generated code
 	 */
 	public static void generateAccessCall(final long classid,
 			final String classname, final int probecount,
-			final MethodVisitor mv) {
+			final boolean[] throwProbes, final MethodVisitor mv) {
 		// stack[0]: Ljava/lang/Object;
 
-		generateArgumentArray(classid, classname, probecount, mv);
+		generateArgumentArray(classid, classname, probecount, throwProbes, mv);
 
 		// stack[1]: [Ljava/lang/Object;
 		// stack[0]: Ljava/lang/Object;
@@ -252,6 +336,25 @@ public class RuntimeData {
 		// stack[0]: [Z
 
 		mv.visitTypeInsn(Opcodes.CHECKCAST, InstrSupport.DATAFIELD_DESC);
+	}
+
+	/**
+	 * Backward-compatible overload that generates the access call without throw
+	 * probe metadata.
+	 *
+	 * @param classid
+	 *            class identifier
+	 * @param classname
+	 *            VM class name
+	 * @param probecount
+	 *            probe count for this class
+	 * @param mv
+	 *            visitor to emit generated code
+	 */
+	public static void generateAccessCall(final long classid,
+			final String classname, final int probecount,
+			final MethodVisitor mv) {
+		generateAccessCall(classid, classname, probecount, null, mv);
 	}
 
 }

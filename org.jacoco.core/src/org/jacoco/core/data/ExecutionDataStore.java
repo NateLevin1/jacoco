@@ -130,13 +130,35 @@ public final class ExecutionDataStore implements IExecutionDataVisitor {
 	 */
 	public ExecutionData get(final Long id, final String name,
 			final int probecount) {
+		return get(id, name, probecount, null);
+	}
+
+	/**
+	 * Returns the coverage data for the class with the given identifier. If
+	 * there is no data available under the given id a new entry is created.
+	 *
+	 * @param id
+	 *            class identifier
+	 * @param name
+	 *            VM name of the class
+	 * @param probecount
+	 *            probe data length
+	 * @param throwProbes
+	 *            throw probe mask where <code>true</code> marks probes attached
+	 *            to <code>ATHROW</code> instructions
+	 * @return execution data
+	 */
+	public ExecutionData get(final Long id, final String name,
+			final int probecount, final boolean[] throwProbes) {
 		ExecutionData entry = entries.get(id);
 		if (entry == null) {
-			entry = new ExecutionData(id.longValue(), name, probecount);
+			entry = new ExecutionData(id.longValue(), name, probecount,
+					throwProbes);
 			entries.put(id, entry);
 			names.add(name);
 		} else {
-			entry.assertCompatibility(id.longValue(), name, probecount);
+			entry.assertCompatibility(id.longValue(), name, probecount,
+					throwProbes);
 		}
 		return entry;
 	}

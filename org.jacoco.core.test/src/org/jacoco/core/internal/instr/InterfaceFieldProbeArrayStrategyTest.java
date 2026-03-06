@@ -35,9 +35,11 @@ public class InterfaceFieldProbeArrayStrategyTest {
 	@Before
 	public void setup() {
 		strategy = new InterfaceFieldProbeArrayStrategy("ClassName", 1L, 2,
-				new IExecutionDataAccessorGenerator() {
+				null, new IExecutionDataAccessorGenerator() {
+					@Override
 					public int generateDataAccessor(final long classid,
 							final String classname, final int probecount,
+							final boolean[] throwProbes,
 							final MethodVisitor mv) {
 						assertEquals(1L, classid);
 						assertEquals("ClassName", classname);

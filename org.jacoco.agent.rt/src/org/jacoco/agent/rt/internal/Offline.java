@@ -53,13 +53,33 @@ public final class Offline {
 	 *            VM class name
 	 * @param probecount
 	 *            probe count for this class
+	 * @param throwProbes
+	 *            probe mask where <code>true</code> marks probes attached to
+	 *            <code>ATHROW</code> instructions
+	 * @return probe array instance for this class
+	 */
+	public static boolean[] getProbes(final long classid,
+			final String classname, final int probecount,
+			final boolean[] throwProbes) {
+		return getRuntimeData().getExecutionData(Long.valueOf(classid),
+				classname, probecount, throwProbes).getProbes();
+	}
+
+	/**
+	 * Backward-compatible API for classes instrumented by older JaCoCo versions
+	 * that don't provide throw probe metadata.
+	 *
+	 * @param classid
+	 *            class identifier
+	 * @param classname
+	 *            VM class name
+	 * @param probecount
+	 *            probe count for this class
 	 * @return probe array instance for this class
 	 */
 	public static boolean[] getProbes(final long classid,
 			final String classname, final int probecount) {
-		return getRuntimeData()
-				.getExecutionData(Long.valueOf(classid), classname, probecount)
-				.getProbes();
+		return getProbes(classid, classname, probecount, null);
 	}
 
 }

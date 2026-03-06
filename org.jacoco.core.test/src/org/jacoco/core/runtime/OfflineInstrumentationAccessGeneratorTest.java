@@ -65,15 +65,17 @@ public class OfflineInstrumentationAccessGeneratorTest {
 		generator = new OfflineInstrumentationAccessGenerator();
 		MethodRecorder actual = new MethodRecorder();
 		generator.generateDataAccessor(987654321, "foo/Bar", 17,
-				actual.getVisitor());
+				new boolean[17], actual.getVisitor());
 
 		MethodRecorder expected = new MethodRecorder();
 		expected.getVisitor().visitLdcInsn(Long.valueOf(987654321));
 		expected.getVisitor().visitLdcInsn("foo/Bar");
 		expected.getVisitor().visitIntInsn(Opcodes.BIPUSH, 17);
+		expected.getVisitor().visitIntInsn(Opcodes.BIPUSH, 17);
+		expected.getVisitor().visitIntInsn(Opcodes.NEWARRAY, Opcodes.T_BOOLEAN);
 		String rtname = JaCoCo.RUNTIMEPACKAGE.replace('.', '/') + "/Offline";
 		expected.getVisitor().visitMethodInsn(Opcodes.INVOKESTATIC, rtname,
-				"getProbes", "(JLjava/lang/String;I)[Z", false);
+				"getProbes", "(JLjava/lang/String;I[Z)[Z", false);
 
 		assertEquals(expected, actual);
 	}
@@ -110,7 +112,7 @@ public class OfflineInstrumentationAccessGeneratorTest {
 				new Method("<init>", "()V"));
 		gen.loadThis();
 		final int size = generator.generateDataAccessor(classid, className, 2,
-				gen);
+				new boolean[2], gen);
 		gen.putStatic(classType, InstrSupport.DATAFIELD_NAME,
 				Type.getObjectType(InstrSupport.DATAFIELD_DESC));
 		gen.returnValue();

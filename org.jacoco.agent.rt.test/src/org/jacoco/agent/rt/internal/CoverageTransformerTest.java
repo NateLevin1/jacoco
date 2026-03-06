@@ -255,11 +255,13 @@ public class CoverageTransformerTest {
 		public StubRuntime() {
 		}
 
+		@Override
 		public int generateDataAccessor(long classid, String classname,
-				int probecount, MethodVisitor mv) {
+				int probecount, boolean[] throwProbes, MethodVisitor mv) {
 			return 0;
 		}
 
+		@Override
 		public void shutdown() {
 		}
 

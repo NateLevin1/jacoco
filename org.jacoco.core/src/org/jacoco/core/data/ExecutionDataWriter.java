@@ -31,7 +31,7 @@ public class ExecutionDataWriter
 
 	static {
 		// Runtime initialize to ensure javac does not inline the value.
-		FORMAT_VERSION = 0x1007;
+		FORMAT_VERSION = 0x1008;
 	}
 
 	/** Magic number in header for file format identification. */
@@ -104,6 +104,7 @@ public class ExecutionDataWriter
 				out.writeLong(data.getId());
 				out.writeUTF(data.getName());
 				out.writeBooleanArray(data.getProbes());
+				out.writeBoolean(data.getThrowExecuted());
 			} catch (final IOException e) {
 				throw new RuntimeException(e);
 			}
